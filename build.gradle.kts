@@ -1,7 +1,19 @@
+import net.ltgt.gradle.errorprone.errorprone
+
+
 plugins {
 	java
+	jacoco
 	id("org.springframework.boot") version "3.5.7"
 	id("io.spring.dependency-management") version "1.1.7"
+
+	 // ---- Code Quality Plugins ----
+    id("com.diffplug.spotless") version "6.25.0"
+    id("pmd")
+    id("com.github.spotbugs") version "6.0.22"
+    id("checkstyle")
+    id("net.ltgt.errorprone") version "3.1.0"
+    id("org.sonarqube") version "5.1.0.4882"
 }
 
 group = "com.lcanaveral"
@@ -25,15 +37,96 @@ repositories {
 }
 
 dependencies {
+	
 	implementation("org.springframework.boot:spring-boot-starter-web")
+	// Lombok
 	compileOnly("org.projectlombok:lombok")
-	developmentOnly("org.springframework.boot:spring-boot-devtools")
-	developmentOnly("org.springframework.boot:spring-boot-docker-compose")
 	annotationProcessor("org.projectlombok:lombok")
+	
+	developmentOnly("org.springframework.boot:spring-boot-devtools")
+	
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+
+	errorprone("com.google.errorprone:error_prone_core:2.29.2")
 }
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+}
+
+// ---- Code Quality ----
+
+// --- Spotless ---
+spotless {
+    java {
+        googleJavaFormat("1.22.0").style("GOOGLE")
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+// --- PMD ---
+pmd {
+    toolVersion = "6.55.0"
+    isConsoleOutput = true
+    ruleSets = emptyList()
+    ruleSetFiles = files("$projectDir/.settings/pmd-ruleset.xml")
+}
+tasks.withType<Pmd>().configureEach {
+    enabled = false // manual run only
+}
+
+// --- SpotBugs ---
+tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
+    reports.create("html") {
+        required.set(true)
+        outputLocation.set(layout.buildDirectory.file("reports/spotbugs/${name}.html"))
+    }
+    reports.create("xml") {
+        required.set(false)
+    }
+
+    // Optional tuning
+    effort.set(com.github.spotbugs.snom.Effort.MAX)
+    reportLevel.set(com.github.spotbugs.snom.Confidence.LOW)
+    //ignoreFailures.set(false)
+}
+
+// --- Checkstyle ---
+checkstyle {
+    toolVersion = "10.17.0"
+    configFile = file("$projectDir/.settings/checkstyle.xml")
+    isIgnoreFailures = false
+}
+
+// --- Error Prone ---
+tasks.withType<JavaCompile>().configureEach {
+    options.errorprone {
+        isEnabled.set(true)
+        disableWarningsInGeneratedCode.set(true)
+        allErrorsAsWarnings.set(false)
+
+        // You can disable or enable real checks by name
+        disable("EqualsIncompatibleType") // Example
+        disable("MissingOverride")
+    }
+}
+
+// --- SonarQube ---
+sonarqube {
+    properties {
+        property("sonar.projectKey", "com.lcanaveral:JavaRestApiSeedProject")
+        property("sonar.projectName", "Java REST API Seed Project")
+        property("sonar.host.url", "http://localhost:9000")
+        property("sonar.sourceEncoding", "UTF-8")
+        property("sonar.java.coveragePlugin", "jacoco")
+    }
+}
+
+// --- Unified Lint Task ---
+tasks.register("lint") {
+    group = "verification"
+    description = "Run all static analysis tools"
+    dependsOn("spotlessCheck", "pmdMain", "checkstyleMain", "spotbugsMain")
 }

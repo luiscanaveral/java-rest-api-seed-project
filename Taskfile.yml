@@ -1,0 +1,40 @@
+# https://taskfile.dev
+
+version: '3'
+
+dotenv:
+  - .env
+
+vars:
+  GREETING: Hello, World!
+
+tasks:
+  default:
+    cmds:
+      - echo "{{.GREETING}} {{.NOLOSE}}"
+    silent: true
+  java:build:
+    cmds:
+      - ./gradlew clean build
+  java:format-code:
+    desc: Format the Java code according to established conventions (Code Formatter and Style Enforcer)
+    cmds:
+      - ./gradlew :spotlessApply
+  java:pmd:
+    desc: Run PMD static code analysis (Code Rule & Design Checker)
+    cmds:
+      - ./gradlew pmdMain
+  java:spotbugs:
+    desc: Run SpotBugs static code analysis (Code Rule & Design Checker)
+    cmds:
+      - ./gradlew spotbugsMain
+  java:checkstyle:
+    desc: Run Checkstyle static code analysis (Code Style Checker)
+    cmds:
+      - ./gradlew checkstyleMain
+  java:sonar:
+    cmd: ./gradlew sonar
+  java:lint:
+    cmds:
+      -  ./gradlew lint
+  
