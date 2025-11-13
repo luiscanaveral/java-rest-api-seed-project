@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<ruleset xmlns="https://pmd.github.io/pmd-7.0.0/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://pmd.github.io/pmd-7.0.0/ruleset/2.0.0
+                             https://pmd.github.io/pmd-7.0.0/ruleset_2_0_0.xsd"
+         name="Spring Boot REST API Ruleset">
+
+  <description>
+    PMD 7 ruleset tuned for Spring Boot REST APIs.
+    Includes best-practices, design, and error-prone checks
+    that work with Java 21 and PMD 7.
+  </description>
+
+  <!-- ==== Best practices ==== -->
+  <rule ref="category/java/bestpractices.xml/OneDeclarationPerLine" />
+  <rule ref="category/java/bestpractices.xml/AvoidPrintStackTrace" />
+  <rule ref="category/java/bestpractices.xml/SystemPrintln" />
+  <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters" />
+
+  <!-- ==== Design & maintainability ==== -->
+  <rule ref="category/java/design.xml/TooManyMethods" />
+  <rule ref="category/java/design.xml/TooManyFields" />
+  <rule ref="category/java/design.xml/ExcessiveParameterList" />
+  <rule ref="category/java/design.xml/NcssCount" />
+  <rule ref="category/java/design.xml/UseUtilityClass" />
+
+  <!-- ==== Code style ==== -->
+  <rule ref="category/java/codestyle.xml/UnnecessaryFullyQualifiedName" />
+  <rule ref="category/java/codestyle.xml/EmptyBlock" /> <!-- replaces EmptyCatch/If/While -->
+  <rule ref="category/java/codestyle.xml/AvoidProtectedFieldInFinalClass" />
+
+  <!-- ==== Performance ==== -->
+  <rule ref="category/java/performance.xml/AvoidInstantiatingObjectsInLoops" />
+  <rule ref="category/java/performance.xml/UselessStringValueOf" />
+
+  <!-- ==== Error-prone ==== -->
+  <rule ref="category/java/errorprone.xml/AvoidCatchingThrowable" />
+  <rule ref="category/java/errorprone.xml/AvoidThrowingRawExceptionTypes" />
+  <rule ref="category/java/errorprone.xml/NullAssignment" />
+  <rule ref="category/java/errorprone.xml/UnusedImports" />
+
+  <!-- ==== Unit tests ==== -->
+  <rule ref="category/java/test.xml/TestClassWithoutTestCases" />
+</ruleset>

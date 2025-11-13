@@ -71,7 +71,7 @@ pmd {
     toolVersion = "6.55.0"
     isConsoleOutput = true
     ruleSets = emptyList()
-    ruleSetFiles = files("$projectDir/.settings/pmd-ruleset.xml")
+    ruleSetFiles = files("$projectDir/.code-quality-settings/pmd-ruleset.xml")
 }
 tasks.withType<Pmd>().configureEach {
     enabled = false // manual run only
@@ -96,7 +96,7 @@ tasks.withType<com.github.spotbugs.snom.SpotBugsTask>().configureEach {
 // --- Checkstyle ---
 checkstyle {
     toolVersion = "10.17.0"
-    configFile = file("$projectDir/.settings/checkstyle.xml")
+    configFile = file("$projectDir/.code-quality-settings/checkstyle.xml")
     isIgnoreFailures = false
 }
 
