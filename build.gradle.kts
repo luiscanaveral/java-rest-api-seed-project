@@ -49,6 +49,14 @@ dependencies {
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 
 	errorprone("com.google.errorprone:error_prone_core:2.29.2")
+
+	// JPA, driver and migration
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    runtimeOnly("org.postgresql:postgresql")
+    implementation("org.flywaydb:flyway-core")
+	//Test Containers
+	//Test Containers - Removed in favor of H2
+	testRuntimeOnly("com.h2database:h2")
 }
 
 tasks.withType<Test> {
@@ -74,7 +82,7 @@ pmd {
     ruleSetFiles = files("$projectDir/.code-quality-settings/pmd-ruleset.xml")
 }
 tasks.withType<Pmd>().configureEach {
-    enabled = false // manual run only
+    // enabled = false // Removed manual run only restriction, managed via tasks
 }
 
 // --- SpotBugs ---
@@ -125,8 +133,15 @@ sonarqube {
 }
 
 // --- Unified Lint Task ---
+// --- Unified Lint Task ---
 tasks.register("lint") {
     group = "verification"
-    description = "Run all static analysis tools"
+    description = "Run fast static analysis tools (Spotless)"
+    dependsOn("spotlessCheck")
+}
+
+tasks.register("deepLint") {
+    group = "verification"
+    description = "Run all static analysis tools (Spotless, PMD, Checkstyle, SpotBugs)"
     dependsOn("spotlessCheck", "pmdMain", "checkstyleMain", "spotbugsMain")
 }

@@ -5,6 +5,11 @@ version: '3'
 dotenv:
   - .env
 
+includes:
+  local:
+    dir: devbox
+    taskfile: devbox
+
 vars:
   GREETING: Hello, World!
 
@@ -37,4 +42,9 @@ tasks:
   java:lint:
     cmds:
       -  ./gradlew lint
+  java:run:
+    cmd: ./gradlew bootRun  
+  java:deep-lint:
+    cmds:
+      - ./gradlew deepLint
   
